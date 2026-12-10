@@ -18,10 +18,6 @@ on:
       - ".github/workflows/ios-build.yml"
   workflow_dispatch:
 
-concurrency:
-  group: ios-build-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
