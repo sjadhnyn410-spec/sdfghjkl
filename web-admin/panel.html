@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<title>PlusStore — لوحة التحكم</title>
+<style>
+  :root{
+    --bg:#08090C; --surface:#111319; --surface-2:#171A22; --line:#232733;
+    --ink:#F2F4F8; --muted:#8E94A6; --accent:#4F8DFD; --accent-2:#7B5CFF;
+    --ok:#31C48D; --warn:#F5A524; --bad:#F05A6A;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(79,141,253,.12), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    font-size:14px; line-height:1.6;
+  }
+  a{color:var(--accent)}
+  code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;unicode-bidi:embed}
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 60px}
+
+  /* ---------- header ---------- */
+  .top{display:flex;align-items:center;gap:12px;margin-bottom:22px;flex-wrap:wrap}
+  .mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--accent),var(--accent-2));
+    box-shadow:0 10px 26px -10px rgba(79,141,253,.7);flex:none}
+  .top h1{font-size:17px;margin:0;font-weight:700}
+  .top h1 span{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+  .spacer{flex:1}
+  .pill{font-size:11.5px;font-weight:600;padding:6px 11px;border-radius:999px;
+    background:var(--surface-2);border:1px solid var(--line);color:var(--muted)}
+  .pill.on{color:var(--ok);border-color:rgba(49,196,141,.35);background:rgba(49,196,141,.1)}
+
+  /* ---------- generic ---------- */
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),var(--surface);
+    border:1px solid var(--line);border-radius:16px;padding:18px}
+  h2{font-size:14px;margin:0 0 12px;font-weight:650}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+  label{display:block;font-size:11.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+  input,select,textarea{
+    width:100%;padding:11px 12px;border-radius:11px;background:#0C0E13;
+    border:1px solid var(--line);color:var(--ink);font-size:13px;font-family:inherit;
+  }
+  input:focus,select:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(79,141,253,.15)}
+  input.mono{font-family:ui-monospace,monospace}
+  .field{margin-bottom:12px}
+
+  button{font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    border-radius:11px;border:1px solid transparent;padding:11px 16px;
+    transition:transform .12s ease,filter .12s ease}
+  button:active{transform:scale(.985)}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .b-primary{background:linear-gradient(145deg,var(--accent),#3E74E0);color:#fff;
+    box-shadow:0 14px 30px -18px rgba(79,141,253,.9)}
+  .b-ghost{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+  .b-danger{background:rgba(240,90,106,.12);color:var(--bad);border-color:rgba(240,90,106,.3)}
+  .b-ok{background:rgba(49,196,141,.12);color:var(--ok);border-color:rgba(49,196,141,.3)}
+  .b-mini{padding:6px 10px;font-size:11.5px;border-radius:9px}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);vertical-align:middle}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:none}
+  tr:last-child td{border-bottom:none}
+  .udid{font-family:ui-monospace,monospace;font-size:10.5px;color:var(--muted);
+    direction:ltr;display:inline-block;max-width:190px;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}
+
+  .badge{font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .badge.active{color:var(--ok);background:rgba(49,196,141,.12)}
+  .badge.pending{color:var(--warn);background:rgba(245,165,36,.12)}
+  .badge.suspended,.badge.expired{color:var(--bad);background:rgba(240,90,106,.12)}
+
+  .tabs{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+  .tabs button{background:transparent;color:var(--muted);border:1px solid transparent;padding:9px 14px}
+  .tabs button[aria-selected="true"]{background:var(--surface);border-color:var(--line);color:var(--ink)}
+
+  .empty{text-align:center;padding:34px 10px;color:var(--muted);font-size:13px}
+  .note{font-size:11.5px;color:var(--muted);line-height:1.75}
+  .warnbox{background:rgba(245,165,36,.08);border:1px solid rgba(245,165,36,.25);
+    border-radius:11px;padding:12px;font-size:11.5px;color:var(--muted);line-height:1.75}
+  .errbox{background:rgba(240,90,106,.1);border:1px solid rgba(240,90,106,.3);
+    border-radius:11px;padding:11px 13px;font-size:12px;color:var(--bad);margin-bottom:12px}
+
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);
+    background:var(--surface-2);border:1px solid var(--line);color:var(--ink);
+    padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;
+    box-shadow:0 20px 50px -20px #000;opacity:0;transition:.28s cubic-bezier(.2,.8,.2,1);
+    z-index:50;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+  .toast.ok{border-color:rgba(49,196,141,.4)}
+  .toast.bad{border-color:rgba(240,90,106,.4)}
+
+  .gate{max-width:390px;margin:8vh auto 0}
+  .hidden{display:none !important}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:640px){
+    .grid2{grid-template-columns:1fr}
+    .wrap{padding:16px 12px 50px}
+    th:nth-child(4),td:nth-child(4){display:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div class="mark" aria-hidden="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.6 4.2 6.9v6.4c0 4.3 3.3 7.4 7.8 8.1 4.5-.7 7.8-3.8 7.8-8.1V6.9L12 2.6Z"
+              stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M8.9 12.2l2.2 2.2 4-4.2" stroke="#fff" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <h1>بلس ستور<span>لوحة التحكم</span></h1>
+    <div class="spacer"></div>
+    <span class="pill" id="conn-pill">غير متصل</span>
+    <button class="b-ghost b-mini hidden" id="btn-logout">خروج</button>
+  </div>
+
+  <!-- ================= GATE ================= -->
+  <div id="gate" class="gate">
+    <div class="card">
+      <h2>دخول الإدارة</h2>
+      <p class="note" style="margin:0 0 14px">
+        أدخل مفتاح الإدارة. يُتحقق منه على الـ Worker قبل تخزينه في هذه الجلسة فقط،
+        ولا يُحفظ في أي مكان دائم.
+      </p>
+      <div class="field">
+        <label for="key">مفتاح الإدارة</label>
+        <input id="key" class="mono" type="password" autocomplete="off"
+               placeholder="X-Admin-Key">
+      </div>
+      <div class="field">
+        <label for="api">عنوان الـ API</label>
+        <input id="api" class="mono" type="url" value="https://api.yourdomain.com">
+      </div>
+      <div id="gate-err" class="errbox hidden"></div>
+      <button class="b-primary" id="btn-login" style="width:100%">دخول</button>
+    </div>
+  </div>
+
+  <!-- ================= APP ================= -->
+  <div id="app" class="hidden">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="devices" aria-selected="true">المشتركون</button>
+      <button role="tab" data-tab="sources" aria-selected="false">المصادر</button>
+      <button role="tab" data-tab="help" aria-selected="false">دليل سريع</button>
+    </div>
+
+    <!-- ---------- DEVICES ---------- -->
+    <section data-panel="devices">
+      <div class="card" style="margin-bottom:16px">
+        <h2>إضافة مشترك</h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="new-udid">UDID</label>
+            <input id="new-udid" class="mono" placeholder="40 حرفاً سداسياً عشرياً">
+          </div>
+          <div class="field">
+            <label for="new-name">اسم المشترك</label>
+            <input id="new-name" placeholder="مثال: أحمد محمد">
+          </div>
+          <div class="field">
+            <label for="new-model">طراز الجهاز</label>
+            <input id="new-model" placeholder="iPhone 15 Pro">
+          </div>
+          <div class="field">
+            <label for="new-os">إصدار النظام</label>
+            <input id="new-os" placeholder="18.2">
+          </div>
+        </div>
+        <button class="b-primary" id="btn-add-device">إضافة</button>
+      </div>
+
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">المشتركون</h2>
+          <div class="spacer"></div>
+          <select id="filter-status" style="width:auto;padding:7px 10px;font-size:12px">
+            <option value="">الكل</option>
+            <option value="active">نشط</option>
+            <option value="pending">قيد المراجعة</option>
+            <option value="suspended">موقوف</option>
+            <option value="expired">منتهي</option>
+          </select>
+          <button class="b-ghost b-mini" id="btn-refresh">تحديث</button>
+        </div>
+        <div id="devices-body"><div class="empty">جارٍ التحميل…</div></div>
+      </div>
+    </section>
+
+    <!-- ---------- SOURCES ---------- -->
+    <section data-panel="sources" class="hidden">
+      <div class="warnbox" style="margin-bottom:16px">
+        <strong>خصوصية المصادر:</strong> هذه الروابط داخلية للاستيراد فقط.
+        لا تُرسل إلى تطبيق المستخدم ولا تُضمَّن في الملف التنفيذي — الـ Worker
+        يعيد كتالوجاً مُشكَّلاً بدلاً منها.
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <h2>إضافة مصدر</h2>
+        <div class="grid2">
+          <div class="field">
+            <label for="src-label">التسمية</label>
+            <input id="src-label" placeholder="مثال: كتالوج داخلي">
+          </div>
+          <div class="field">
+            <label for="src-url">رابط السجل (apps.json)</label>
+            <input id="src-url" class="mono" type="url" placeholder="https://">
+          </div>
+        </div>
+        <button class="b-primary" id="btn-add-source">إضافة</button>
+      </div>
+      <div class="card">
+        <div class="row" style="margin-bottom:10px">
+          <h2 style="margin:0">المصادر</h2>
+          <div class="spacer"></div>
+          <button class="b-ghost b-mini" id="btn-refresh-src">تحديث</button>
+        </div>
+        <div id="sources-body"><div class="empty">جارٍ التحميل…</div></div>
+      </div>
+    </section>
+
+    <!-- ---------- HELP ---------- -->
+    <section data-panel="help" class="hidden">
+      <div class="card" style="margin-bottom:16px">
+        <h2>دورة العمل الكاملة</h2>
+        <ol class="note" style="padding-inline-start:18px;margin:0">
+          <li>أضف المشترك هنا بـ UDID الخاص بجهازه.</li>
+          <li>اضغط <strong>شهادة</strong> على صفّه وارفع ملف <code>.p12</code> و<code>.mobileprovision</code> وكلمة المرور.</li>
+          <li>أضف الـ UDID أيضاً في بوابة Apple Developer ليتم تضمينه في ملف التزويد.</li>
+          <li>اضغط <strong>تفعيل</strong> لتحويل الحالة من «قيد المراجعة» إلى «نشط».</li>
+          <li>انسخ <strong>رابط التفعيل</strong> وأرسله للمشترك.</li>
+          <li>أضف التطبيقات إلى الكتالوج (<code>apps</code>) وامنح الصلاحية (<code>entitlements</code>).</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>حدود يجب معرفتها</h2>
+        <p class="note" style="margin:0 0 10px">
+          Ad Hoc يسمح بـ <strong>100 جهاز</strong> لكل سنة عضوية، وحذف جهاز
+          <strong>لا يحرّر مقعده</strong> قبل التجديد. الشهادة تنتهي بعد 12 شهراً.
+        </p>
+        <p class="note" style="margin:0">
+          إذا تجاوزت 100 جهاز، انتقل إلى <strong>Apple Business Manager / Custom Apps</strong>:
+          أجهزة غير محدودة وبدون جمع UDID. الحقل <code>builds.channel</code> يدعم
+          القناتين بالفعل.
+        </p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<input type="file" id="p12-input" accept=".p12,.pfx" class="hidden">
+<input type="file" id="prov-input" accept=".mobileprovision,.provisionprofile" class="hidden">
+<input type="file" id="p12b-input" accept=".p12,.pfx" class="hidden">
+<input type="file" id="provb-input" accept=".mobileprovision,.provisionprofile" class="hidden">
+
+<script>
+(() => {
+  'use strict';
+
+  const state = {
+    api: localStorage.getItem('ps.api') || 'https://plusstore-edge.ewfeweaawdeq.workers.dev',
+    key: sessionStorage.getItem('ps.key') || '',
+    devices: [],
+    sources: [],
+    pendingUpload: null,
+  };
+
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+  // ---------------------------------------------------------------- helpers
+  function toast(msg, kind = '') {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.className = 'toast show ' + kind;
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.className = 'toast ' + kind; }, 2600);
+  }
+
+  function setConn(ok) {
+    const pill = $('#conn-pill');
+    pill.textContent = ok ? 'متصل' : 'غير متصل';
+    pill.classList.toggle('on', ok);
+  }
+
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    try {
+      return d.toLocaleDateString('ar', { year: 'numeric', month: 'short', day: 'numeric' });
+    } catch { return d.toISOString().slice(0, 10); }
+  }
+
+  function statusLabel(s) {
+    return { active: 'نشط', pending: 'قيد المراجعة', suspended: 'موقوف', expired: 'منتهي' }[s] || s;
+  }
+
+  // ---------------------------------------------------------------- API
+  async function api(path, { method = 'GET', body, multipart } = {}) {
+    const headers = { 'x-admin-key': state.key };
+    let payload;
+    if (multipart) {
+      payload = multipart;              // FormData sets its own boundary
+    } else if (body !== undefined) {
+      headers['content-type'] = 'application/json';
+      payload = JSON.stringify(body);
+    }
+
+    let res;
+    try {
+      res = await fetch(state.api.replace(/\/$/, '') + path, { method, headers, body: payload });
+    } catch {
+      setConn(false);
+      throw new Error('تعذّر الوصول إلى الخادم');
+    }
+
+    setConn(true);
+    const text = await res.text();
+    let data = null;
+    if (text) { try { data = JSON.parse(text); } catch { data = text; } }
+
+    if (!res.ok) {
+      if (res.status === 401) throw new Error('مفتاح الإدارة غير صحيح');
+      const msg = (data && data.message) || `خطأ ${res.status}`;
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  // ---------------------------------------------------------------- login
+  async function login() {
+    const key = $('#key').value.trim();
+    const apiBase = $('#api').value.trim().replace(/\/$/, '');
+    const err = $('#gate-err');
+    err.classList.add('hidden');
+
+    if (key.length < 16) { err.textContent = 'المفتاح قصير جداً.'; err.classList.remove('hidden'); return; }
+
+    state.key = key;
+    state.api = apiBase;
+    localStorage.setItem('ps.api', apiBase);
+
+    const btn = $('#btn-login');
+    btn.disabled = true; btn.textContent = 'جارٍ التحقق…';
+    try {
+      await api('/v1/admin/sources');   // cheap authenticated probe
+      sessionStorage.setItem('ps.key', key);
+      $('#gate').classList.add('hidden');
+      $('#app').classList.remove('hidden');
+      $('#btn-logout').classList.remove('hidden');
+      await Promise.all([loadDevices(), loadSources()]);
+    } catch (e) {
+      state.key = '';
+      err.textContent = e.message;
+      err.classList.remove('hidden');
+    } finally {
+      btn.disabled = false; btn.textContent = 'دخول';
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('ps.key');
+    state.key = '';
+    $('#app').classList.add('hidden');
+    $('#gate').classList.remove('hidden');
+    $('#btn-logout').classList.add('hidden');
+    $('#key').value = '';
+    setConn(false);
+  }
+
+  // ---------------------------------------------------------------- devices
+  async function loadDevices() {
+    const filter = $('#filter-status').value;
+    const q = filter ? `?status=${encodeURIComponent(filter)}` : '';
+    const body = $('#devices-body');
+    try {
+      const data = await api('/v1/admin/devices' + q);
+      state.devices = data.devices || [];
+      renderDevices();
+    } catch (e) {
+      body.innerHTML = `<div class="errbox">${esc(e.message)}</div>`;
+    }
+  }
+
+  function renderDevices() {
+    const body = $('#devices-body');
+    if (!state.devices.length) {
+      body.innerHTML = '<div class="empty">لا يوجد مشتركون بعد. أضف أول مشترك من الأعلى.</div>';
+      return;
+    }
+
+    body.innerHTML = `
+      <table>
+        <thead>
+          <tr>
+            <th>المشترك</th><th>UDID</th><th>الحالة</th><th>الانتهاء</th><th>إجراءات</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.devices.map((d) => `
+            <tr data-id="${esc(d.id)}">
+              <td>
+                <div style="font-weight:600">${esc(d.device_name || 'بدون اسم')}</div>
+                <div class="muted small">${esc(d.device_model || '—')} · ${esc(d.os_version || '—')}</div>
+              </td>
+              <td><span class="udid" title="${esc(d.udid)}">${esc(d.udid)}</span></td>
+              <td><span class="badge ${esc(d.status)}">${esc(statusLabel(d.status))}</span></td>
+              <td class="small muted">${esc(fmtDate(d.expires_at))}</td>
+              <td>
+                <div class="row" style="gap:5px">
+                  <button class="b-ghost b-mini" data-act="cert">شهادة</button>
+                  ${d.status === 'active'
+                    ? '<button class="b-ghost b-mini" data-act="suspend">إيقاف</button>'
+                    : '<button class="b-ok b-mini" data-act="activate">تفعيل</button>'}
+                  <button class="b-ghost b-mini" data-act="link">رابط</button>
+                  <button class="b-ghost b-mini" data-act="renew">تجديد</button>
+                  <button class="b-danger b-mini" data-act="delete">حذف</button>
+                </div>
+              </td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+    body.querySelectorAll('button[data-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.closest('tr').dataset.id;
+        const device = state.devices.find((d) => d.id === id);
+        if (device) deviceAction(btn.dataset.act, device);
+      });
+    });
+  }
+
+  async function deviceAction(act, device) {
+    try {
+      switch (act) {
+        case 'cert': {
+          // Seed the upload target, then open whichever picker is still empty.
+          const up = pendingState();
+          up.device = device;
+          up.p12 = null;
+          up.prov = null;
+          toast(`شهادة ${device.device_name || device.udid}: اختر ملف .p12`);
+          $('#p12-input').click();
+          break;
+        }
+
+        case 'activate':
+          await api(`/v1/admin/devices/${device.id}`, { method: 'PATCH', body: { status: 'active' } });
+          toast('تم التفعيل', 'ok');
+          await loadDevices();
+          break;
+
+        case 'suspend':
+          if (!confirm(`إيقاف ${device.device_name || device.udid}؟ سيتوقف التثبيت فوراً.`)) return;
+          await api(`/v1/admin/devices/${device.id}`, { method: 'PATCH', body: { status: 'suspended' } });
+          toast('تم الإيقاف', 'ok');
+          await loadDevices();
+          break;
+
+        case 'renew': {
+          const next = new Date();
+          next.setFullYear(next.getFullYear() + 1);
+          await api(`/v1/admin/devices/${device.id}`, {
+            method: 'PATCH', body: { expires_at: next.toISOString() },
+          });
+          toast('تم التجديد لسنة', 'ok');
+          await loadDevices();
+          break;
+        }
+
+        case 'link': {
+          const url = `${location.origin}/activate?udid=${encodeURIComponent(device.udid)}`;
+          try {
+            await navigator.clipboard.writeText(url);
+            toast('تم نسخ رابط التفعيل', 'ok');
+          } catch {
+            prompt('انسخ رابط التفعيل:', url);
+          }
+          break;
+        }
+
+        case 'delete':
+          if (!confirm(`حذف ${device.device_name || device.udid} نهائياً؟ لا يمكن التراجع.`)) return;
+          await api(`/v1/admin/devices/${device.id}`, { method: 'DELETE' });
+          toast('تم الحذف', 'ok');
+          await loadDevices();
+          break;
+      }
+    } catch (e) {
+      toast(e.message, 'bad');
+    }
+  }
+
+  // ------------------------------------------------------ certificate upload
+  //
+  // Order-independent: the operator may pick the .p12 first or the profile
+  // first, and may re-pick either. The upload fires only once BOTH files are
+  // present and a target device is selected, and any half-finished state is
+  // visible rather than silently ignored.
+  function pendingState() {
+    if (!state.pendingUpload) {
+      state.pendingUpload = { device: null, p12: null, prov: null };
+    }
+    return state.pendingUpload;
+  }
+
+  async function maybeUpload() {
+    const p = pendingState();
+    if (!p.device)  { toast('اختر جهازاً أولاً من الجدول', 'bad'); return; }
+    if (!p.p12)     { toast('لم يتم اختيار ملف .p12 بعد', ''); return; }
+    if (!p.prov)    { toast('لم يتم اختيار ملف .mobileprovision بعد', ''); return; }
+
+    const password = prompt('كلمة مرور ملف .p12:');
+    if (password === null) { resetUpload(); return; }
+
+    const expiry = prompt('تاريخ انتهاء الشهادة (YYYY-MM-DD):', defaultExpiry());
+    if (expiry === null) { resetUpload(); return; }
+
+    const expiresAt = new Date(expiry + 'T23:59:59Z');
+    if (Number.isNaN(expiresAt.getTime())) { toast('تاريخ غير صالح', 'bad'); return; }
+
+    const form = new FormData();
+    form.append('p12', p.p12);
+    form.append('provision', p.prov);
+    form.append('password', password);
+    form.append('expires_at', expiresAt.toISOString());
+
+    try {
+      toast('جارٍ رفع الشهادة…');
+      const result = await api(`/v1/admin/devices/${p.device.id}/material`, {
+        method: 'PUT', multipart: form,
+      });
+      const count = (result.provisioned_udids || []).length;
+      if (count === 0) {
+        toast('تم الرفع، لكن ملف التزويد لا يحتوي UDIDs — التثبيت سيفشل', 'bad');
+      } else {
+        toast(`تم ربط الشهادة — ${count} جهاز داخل التزويد`, 'ok');
+      }
+      await loadDevices();
+    } catch (err) {
+      toast(err.message, 'bad');
+    } finally {
+      resetUpload();
+    }
+  }
+
+  function resetUpload() {
+    state.pendingUpload = { device: null, p12: null, prov: null };
+    $('#p12-input').value = '';
+    $('#prov-input').value = '';
+  }
+
+  $('#p12-input').addEventListener('change', (e) => {
+    if (!e.target.files.length) return;
+    pendingState().p12 = e.target.files[0];
+    maybeUpload();
+  });
+
+  $('#prov-input').addEventListener('change', (e) => {
+    if (!e.target.files.length) return;
+    pendingState().prov = e.target.files[0];
+    maybeUpload();
+  });
+
+  function defaultExpiry() {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() + 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  // ---------------------------------------------------------------- sources
+  async function loadSources() {
+    const body = $('#sources-body');
+    try {
+      const data = await api('/v1/admin/sources');
+      state.sources = data.sources || [];
+      renderSources();
+    } catch (e) {
+      body.innerHTML = `<div class="errbox">${esc(e.message)}</div>`;
+    }
+  }
+
+  function renderSources() {
+    const body = $('#sources-body');
+    if (!state.sources.length) {
+      body.innerHTML = '<div class="empty">لا توجد مصادر مسجّلة.</div>';
+      return;
+    }
+
+    body.innerHTML = `
+      <table>
+        <thead><tr><th>التسمية</th><th>الرابط</th><th>الحالة</th><th>مُفعّل</th><th></th></tr></thead>
+        <tbody>
+          ${state.sources.map((s) => `
+            <tr data-id="${esc(s.id)}">
+              <td style="font-weight:600">${esc(s.label)}</td>
+              <td><span class="udid" title="${esc(s.registry_url)}">${esc(s.registry_url)}</span></td>
+              <td class="small muted">${esc(s.state)}</td>
+              <td>
+                <input type="checkbox" data-act="toggle" ${s.is_enabled ? 'checked' : ''}
+                       style="width:18px;height:18px;accent-color:#31C48D">
+              </td>
+              <td><button class="b-danger b-mini" data-act="del">حذف</button></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`;
+
+    body.querySelectorAll('tr[data-id]').forEach((tr) => {
+      const id = tr.dataset.id;
+      const source = state.sources.find((s) => s.id === id);
+
+      tr.querySelector('[data-act="toggle"]').addEventListener('change', async (e) => {
+        try {
+          await api(`/v1/admin/sources/${id}`, {
+            method: 'PATCH', body: { is_enabled: e.target.checked },
+          });
+          toast(e.target.checked ? 'تم التفعيل' : 'تم التعطيل', 'ok');
+        } catch (err) {
+          e.target.checked = !e.target.checked;
+          toast(err.message, 'bad');
+        }
+      });
+
+      tr.querySelector('[data-act="del"]').addEventListener('click', async () => {
+        if (!confirm(`حذف المصدر «${source.label}» نهائياً؟`)) return;
+        try {
+          await api(`/v1/admin/sources/${id}`, { method: 'DELETE' });
+          toast('تم الحذف', 'ok');
+          await loadSources();
+        } catch (err) { toast(err.message, 'bad'); }
+      });
+    });
+  }
+
+  // ---------------------------------------------------------------- wiring
+  $('#btn-login').addEventListener('click', login);
+  $('#key').addEventListener('keydown', (e) => { if (e.key === 'Enter') login(); });
+  $('#btn-logout').addEventListener('click', logout);
+  $('#btn-refresh').addEventListener('click', loadDevices);
+  $('#btn-refresh-src').addEventListener('click', loadSources);
+  $('#filter-status').addEventListener('change', loadDevices);
+
+  $('#btn-add-device').addEventListener('click', async () => {
+    const udid = $('#new-udid').value.trim();
+    if (!/^[0-9A-Fa-f]{8,64}$/.test(udid)) { toast('UDID يجب أن يكون سداسياً عشرياً', 'bad'); return; }
+    try {
+      const result = await api('/v1/admin/devices', {
+        method: 'POST',
+        body: {
+          udid,
+          device_name: $('#new-name').value.trim(),
+          device_model: $('#new-model').value.trim(),
+          os_version: $('#new-os').value.trim(),
+        },
+      });
+      ['#new-udid', '#new-name', '#new-model', '#new-os'].forEach((s) => { $(s).value = ''; });
+      toast('تمت إضافة المشترك', 'ok');
+      if (result.activation_url) {
+        try {
+          await navigator.clipboard.writeText(result.activation_url);
+          toast('تمت الإضافة ونسخ رابط التفعيل', 'ok');
+        } catch { /* ignore */ }
+      }
+      await loadDevices();
+    } catch (e) { toast(e.message, 'bad'); }
+  });
+
+  $('#btn-add-source').addEventListener('click', async () => {
+    const url = $('#src-url').value.trim();
+    if (!url.toLowerCase().startsWith('https://')) { toast('الرابط يجب أن يبدأ بـ https://', 'bad'); return; }
+    try {
+      await api('/v1/admin/sources', {
+        method: 'POST',
+        body: { label: $('#src-label').value.trim() || 'مصدر', registry_url: url },
+      });
+      $('#src-label').value = ''; $('#src-url').value = '';
+      toast('تمت إضافة المصدر', 'ok');
+      await loadSources();
+    } catch (e) { toast(e.message, 'bad'); }
+  });
+
+  // tabs
+  $$('.tabs button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $$('.tabs button').forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      $$('section[data-panel]').forEach((p) => {
+        p.classList.toggle('hidden', p.dataset.panel !== btn.dataset.tab);
+      });
+    });
+  });
+
+  // ---------------------------------------------------------------- restore
+  $('#api').value = state.api;
+  if (state.key) {
+    $('#key').value = state.key;
+    login();
+  }
+})();
+</script>
+</body>
+</html>

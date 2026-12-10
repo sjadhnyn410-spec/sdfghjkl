@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090C">
+<meta name="color-scheme" content="dark">
+<title>PlusStore — التفعيل</title>
+<style>
+  :root{
+    --bg:#08090C; --surface:#111319; --surface-2:#171A22; --line:#232733;
+    --ink:#F2F4F8; --muted:#8E94A6; --accent:#4F8DFD; --accent-2:#7B5CFF;
+    --ok:#31C48D; --warn:#F5A524; --bad:#F05A6A;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(1100px 620px at 78% -12%, rgba(79,141,253,.16), transparent 62%),
+      radial-gradient(880px 520px at 12% 108%, rgba(123,92,255,.14), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+    display:flex; align-items:center; justify-content:center;
+    padding:28px 20px 44px; min-height:100svh;
+  }
+  .shell{width:100%;max-width:430px}
+  .brand{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:26px}
+  .mark{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--accent),var(--accent-2));
+    box-shadow:0 10px 30px -10px rgba(79,141,253,.75)}
+  .brand b{font-size:20px;letter-spacing:.2px}
+  .brand span{display:block;font-size:12px;color:var(--muted);font-weight:400;margin-top:1px}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--surface);
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:26px 22px; box-shadow:0 30px 70px -40px rgba(0,0,0,.95);
+    backdrop-filter:blur(18px);
+  }
+  h1{font-size:21px;margin:0 0 8px;line-height:1.45;font-weight:700}
+  p{margin:0;color:var(--muted);font-size:14px;line-height:1.85}
+  .state{display:none}
+  .state.on{display:block;animation:rise .32s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;
+    padding:7px 13px;border-radius:999px;margin-bottom:16px}
+  .badge.ok{color:var(--ok);background:rgba(49,196,141,.12);border:1px solid rgba(49,196,141,.32)}
+  .badge.bad{color:var(--bad);background:rgba(240,90,106,.12);border:1px solid rgba(240,90,106,.32)}
+  .badge.wait{color:var(--warn);background:rgba(245,165,36,.12);border:1px solid rgba(245,165,36,.32)}
+  .dot{width:7px;height:7px;border-radius:50%;background:currentColor;
+    box-shadow:0 0 0 0 currentColor;animation:pulse 1.9s infinite}
+  @keyframes pulse{70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
+  .btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
+    padding:15px 18px;border-radius:14px;border:1px solid transparent;font-size:15px;font-weight:650;
+    cursor:pointer;text-decoration:none;transition:transform .14s ease,filter .14s ease;font-family:inherit}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:linear-gradient(145deg,var(--accent),#3E74E0);color:#fff;
+    box-shadow:0 16px 34px -18px rgba(79,141,253,.95);margin-top:20px}
+  .btn.ghost{background:var(--surface-2);color:var(--ink);border-color:var(--line);margin-top:10px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .field{margin-top:18px}
+  .field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:8px;font-weight:600}
+  .field input{width:100%;padding:14px 15px;border-radius:13px;background:#0C0E13;
+    border:1px solid var(--line);color:var(--ink);font-size:14px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;direction:ltr;text-align:left}
+  .field input:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 3.5px rgba(79,141,253,.16)}
+  .rows{margin:18px 0 0;border-top:1px solid var(--line)}
+  .row{display:flex;justify-content:space-between;gap:14px;padding:12px 0;
+    border-bottom:1px solid var(--line);font-size:13px}
+  .row dt{color:var(--muted)}
+  .row dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+  .steps{margin:16px 0 0;padding:0;list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;padding-right:34px;margin-bottom:13px;
+    font-size:13.5px;color:var(--muted);line-height:1.75}
+  .steps li::before{content:counter(s);position:absolute;right:0;top:1px;width:22px;height:22px;
+    border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;
+    color:var(--accent);background:rgba(79,141,253,.13);border:1px solid rgba(79,141,253,.3)}
+  .divider{display:flex;align-items:center;gap:12px;margin:22px 0 4px;
+    color:var(--muted);font-size:11.5px;letter-spacing:.4px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  .foot{margin-top:22px;text-align:center;font-size:12px;color:#5E6474;line-height:1.9}
+  .foot a{color:var(--muted);text-decoration:none;border-bottom:1px dotted #3A4050}
+  .err{color:var(--bad);font-size:12.5px;margin-top:11px;min-height:17px}
+  .spin{width:15px;height:15px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;
+    border-radius:50%;animation:rot .7s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M12 2.6 4.2 6.9v6.4c0 4.3 3.3 7.4 7.8 8.1 4.5-.7 7.8-3.8 7.8-8.1V6.9L12 2.6Z"
+              stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M8.9 12.2l2.2 2.2 4-4.2" stroke="#fff" stroke-width="1.9"
+              stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <b>PlusStore</b>
+      <span>بوابة التفعيل الآمنة</span>
+    </div>
+  </div>
+
+  <!-- ============ 1. CHECKING ============ -->
+  <section id="s-checking" class="card state on">
+    <div class="badge wait"><span class="dot"></span>جارٍ التحقق من الجهاز…</div>
+    <h1>نتحقق من صلاحية جهازك</h1>
+    <p>يتم التأكد من تسجيل جهازك في لوحة التحكم ومن أن شهادة التوقيع الخاصة بك سارية المفعول.</p>
+  </section>
+
+  <!-- ============ 2. VALID ============ -->
+  <section id="s-valid" class="card state">
+    <div class="badge ok"><span class="dot"></span>الجهاز موثّق</div>
+    <h1>مرحباً بك في PlusStore</h1>
+    <p>جهازك مسجّل وتفعيله نشط. سيتم تحويلك إلى التطبيق الآن…</p>
+    <dl class="rows">
+      <div class="row"><dt>اسم الجهاز</dt><dd id="v-name">—</dd></div>
+      <div class="row"><dt>المعرّف</dt><dd id="v-udid" style="font-family:ui-monospace,monospace;direction:ltr">—</dd></div>
+      <div class="row"><dt>صلاحية التفعيل</dt><dd id="v-expiry">—</dd></div>
+      <div class="row"><dt>شهادة التوقيع</dt><dd id="v-signing">—</dd></div>
+    </dl>
+    <a id="v-open" class="btn primary" href="#">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M9 5l7 7-7 7" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      افتح التطبيق الآن
+    </a>
+  </section>
+
+  <!-- ============ 3. NOT REGISTERED ============ -->
+  <section id="s-invalid" class="card state">
+    <div class="badge bad"><span class="dot"></span>غير مسجّل</div>
+    <h1 id="i-title">أنت غير مسجّل في لوحة التحكم</h1>
+    <p id="i-body">لم نعثر على جهاز مطابق، أو انتهت صلاحية التفعيل، أو تم إيقافه. راجع الخطوات التالية.</p>
+
+    <ol class="steps">
+      <li>أرسل معرّف جهازك (UDID) إلى الدعم لتفعيله على حسابك.</li>
+      <li>انتظر حتى يتم إرفاق شهادة التوقيع بجهازك من اللوحة.</li>
+      <li>أعد فتح هذا الرابط من داخل تطبيق PlusStore.</li>
+    </ol>
+
+    <div class="divider">أو أدخل رمز التفعيل يدوياً</div>
+    <div class="field">
+      <label for="token">رمز الجهاز (Device Token)</label>
+      <input id="token" type="text" inputmode="latin" autocomplete="off" spellcheck="false"
+             placeholder="64 حرفاً سداسياً عشرياً">
+      <div class="err" id="token-err"></div>
+    </div>
+    <button class="btn primary" id="btn-verify" type="button">تحقّق من الرمز</button>
+    <a class="btn ghost" id="btn-support" href="#">تواصل مع الدعم</a>
+  </section>
+
+  <!-- ============ 4. NETWORK ERROR ============ -->
+  <section id="s-error" class="card state">
+    <div class="badge bad"><span class="dot"></span>تعذّر الاتصال</div>
+    <h1>لم نتمكن من الوصول إلى الخادم</h1>
+    <p>تحقّق من اتصال الإنترنت ثم أعد المحاولة. إن استمرت المشكلة فقد يكون الخادم قيد الصيانة.</p>
+    <button class="btn primary" id="btn-retry" type="button">إعادة المحاولة</button>
+  </section>
+
+  <p class="foot">
+    PlusStore يوزّع نسخاً من تطبيقات مطوّريها المرخّصين فقط.<br>
+    لا يتم تنزيل أي تطبيق قبل نجاح التحقق من التفعيل.
+  </p>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------------------------------------------------------------
+  // Configuration — the only values that differ per deployment.
+  // ---------------------------------------------------------------------
+  const CONFIG = {
+    API_BASE: 'https://plusstore-edge.ewfeweaawdeq.workers.dev',
+    APP_SCHEME: 'idkplus',
+    SUPPORT_URL: 'https://t.me/x_arw',
+    VERIFY_TIMEOUT_MS: 12000,
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const show = (which) => {
+    ['s-checking', 's-valid', 's-invalid', 's-error'].forEach((id) => {
+      $(id).classList.toggle('on', id === which);
+    });
+  };
+
+  $('btn-support').href = CONFIG.SUPPORT_URL;
+
+  // The token can arrive as ?token=… (from the app or a QR code) or as the
+  // URL fragment, which never leaves the browser.
+  function readToken() {
+    const qs = new URLSearchParams(location.search);
+    const fromQuery = qs.get('token') || qs.get('t') || '';
+    const fromHash = new URLSearchParams(location.hash.replace(/^#/, '')).get('token') || '';
+    return (fromQuery || fromHash).trim();
+  }
+
+  const arabicDate = (iso) => {
+    if (!iso) return '—';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '—';
+    try {
+      return d.toLocaleDateString('ar-IQ', { year: 'numeric', month: 'long', day: 'numeric' });
+    } catch {
+      return d.toISOString().slice(0, 10);
+    }
+  };
+
+  async function fetchVerify(token, { signal } = {}) {
+    const res = await fetch(`${CONFIG.API_BASE}/v1/verify`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: '{}',
+      signal,
+      cache: 'no-store',
+    });
+    let data = null;
+    try { data = await res.json(); } catch { data = null; }
+    return { status: res.status, data };
+  }
+
+  function explain(reason) {
+    switch (reason) {
+      case 'missing_token':
+      case 'unknown_device':
+        return ['أنت غير مسجّل في لوحة التحكم',
+                'لم نعثر على جهاز مطابق لهذا الرمز. أرسل معرّف جهازك إلى الدعم ليتم تفعيله.'];
+      case 'status_suspended':
+        return ['تم إيقاف تفعيل جهازك',
+                'تم تعليق الحساب من قِبل الإدارة. تواصل مع الدعم لإعادة التفعيل.'];
+      case 'status_expired':
+      case 'expired':
+        return ['انتهت صلاحية التفعيل',
+                'انتهت مدة اشتراك هذا الجهاز. جدّد الاشتراك ليتم إصدار شهادة جديدة.'];
+      case 'status_pending':
+        return ['التفعيل قيد المراجعة',
+                'تم تسجيل جهازك لكن الإدارة لم تُصدر شهادة التوقيع بعد. أعد المحاولة لاحقاً.'];
+      default:
+        return ['أنت غير مسجّل في لوحة التحكم',
+                'لم نتمكن من التحقق من صلاحية هذا الجهاز.'];
+    }
+  }
+
+  function renderValid(data, token) {
+    $('v-name').textContent = data.device_name || 'جهازي';
+    $('v-udid').textContent = data.udid_masked || '—';
+    $('v-expiry').textContent = arabicDate(data.expires_at);
+    $('v-signing').textContent = data.signing_ready
+      ? `جاهزة حتى ${arabicDate(data.signing_expires_at)}`
+      : 'لم تُرفع بعد';
+    $('v-open').href = `${CONFIG.APP_SCHEME}://auth?token=${encodeURIComponent(token)}`;
+    show('s-valid');
+    // Give the user a beat to read the state, then hand off to the app.
+    setTimeout(() => {
+      try { location.href = $('v-open').href; } catch { /* user can tap */ }
+    }, 1400);
+  }
+
+  function renderInvalid(reason) {
+    const [title, body] = explain(reason);
+    $('i-title').textContent = title;
+    $('i-body').textContent = body;
+    show('s-invalid');
+  }
+
+  async function verify(token, { silent = false } = {}) {
+    if (!token) { renderInvalid('missing_token'); return; }
+
+    if (!silent) show('s-checking');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), CONFIG.VERIFY_TIMEOUT_MS);
+
+    try {
+      const { status, data } = await fetchVerify(token, { signal: controller.signal });
+      clearTimeout(timer);
+
+      if (status === 200 && data && data.valid) {
+        renderValid(data, token);
+        return;
+      }
+      renderInvalid((data && data.reason) || 'unknown_device');
+    } catch (e) {
+      clearTimeout(timer);
+      show('s-error');
+    }
+  }
+
+  // ---- wiring ---------------------------------------------------------
+  $('btn-retry').addEventListener('click', () => {
+    verify(readToken() || $('token').value.trim());
+  });
+
+  $('btn-verify').addEventListener('click', async () => {
+    const value = $('token').value.trim();
+    const errEl = $('token-err');
+    if (!/^[0-9a-fA-F]{64}$/.test(value)) {
+      errEl.textContent = 'الرمز يجب أن يكون 64 حرفاً سداسياً عشرياً.';
+      return;
+    }
+    errEl.textContent = '';
+    const btn = $('btn-verify');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spin"></span> جارٍ التحقق…';
+    await verify(value);
+    btn.disabled = false;
+    btn.textContent = 'تحقّق من الرمز';
+  });
+
+  $('token').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') $('btn-verify').click();
+  });
+
+  // Returning from the app: re-check without flashing the spinner.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      const token = readToken();
+      if (token) verify(token, { silent: true });
+    }
+  });
+
+  verify(readToken());
+})();
+</script>
+</body>
+</html>

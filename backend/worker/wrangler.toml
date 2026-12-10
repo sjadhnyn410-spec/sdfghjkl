@@ -1,0 +1,46 @@
+name = "plusstore-edge"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+# The API is served on api.yourdomain.com. Cloudflare terminates TLS and injects
+# the client IP; we never proxy DNS on this zone (see docs/ARCHITECTURE.md for
+# why the DoH interception design was dropped).
+[vars]
+PUBLIC_HOST = "https://plusstore-edge.ewfeweaawdeq.workers.dev"
+
+# ---------------------------------------------------------------------------
+# Secrets — set these with `wrangler secret put <NAME>` or via the
+# deploy-worker.yml workflow. They are NEVER committed and never bundled.
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ENCRYPTION_KEY,
+#   MANIFEST_HMAC_KEY, ADMIN_API_KEY, INVITE_CODE
+# ---------------------------------------------------------------------------
+
+# Routes require a zone you own on this account. None is attached yet, so the
+# Worker is served on workers.dev instead. Uncomment and set your domain once
+# you have a zone:
+# [[routes]]
+# pattern = "api.yourdomain.com/v1/*"
+# zone_name = "yourdomain.com"
+
+# Rate limiting: Cloudflare's edge limiter, keyed per device token where present.
+# Limits are deliberately generous for catalog reads and tight for enrolment.
+[[unsafe.bindings]]
+name = "ENROL_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[unsafe.bindings]]
+name = "API_LIMITER"
+type = "ratelimit"
+namespace_id = "1002"
+simple = { limit = 240, period = 60 }
+
+[observability]
+enabled = true
+head_sampling_rate = 1
+
+[observability.logs]
+invocation_logs = true

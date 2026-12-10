@@ -1,0 +1,110 @@
+name: Build idk plus (unsigned IPA)
+
+# Produces an UNSIGNED idk plus IPA (fork of Feather, GPL-3.0).
+# Unsigned on purpose: the app is re-signed on-device / via ESign-Feather-Sideloadly
+# with the end user's own certificate.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Feather/**"
+      - "Feather.xcconfig"
+      - "Makefile"
+      - "Zsign/**"
+      - "IDeviceKitten/**"
+      - "AltSourceKit/**"
+      - "NimbleKit/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Compile & package
+    runs-on: macos-15
+    timeout-minutes: 75
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show toolchain
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          swift --version
+
+      - name: Verify vendored dependencies
+        run: |
+          set -euo pipefail
+          test -f Zsign/Package.swift || { echo "::error::Zsign missing"; exit 1; }
+          test -f IDeviceKitten/Package.swift || { echo "::error::IDeviceKitten missing"; exit 1; }
+          test -d AltSourceKit/Sources || { echo "::error::AltSourceKit missing"; exit 1; }
+          test -d NimbleKit/Sources || { echo "::error::NimbleKit missing"; exit 1; }
+          echo "vendored deps OK"
+
+      - name: Verify branding is applied
+        run: |
+          set -euo pipefail
+          grep -q "com.plusstore.app" Feather.xcconfig || { echo "::error::bundle id not branded"; exit 1; }
+          grep -q 'INFOPLIST_KEY_CFBundleDisplayName = "idk plus";' Feather.xcodeproj/project.pbxproj \
+            || { echo "::error::display name not branded"; exit 1; }
+          echo "branding OK"
+
+      - name: Cache SPM
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Developer/Xcode/DerivedData/**/SourcePackages
+          key: spm-${{ hashFiles('**/Package.resolved', '**/Package.swift') }}
+          restore-keys: spm-
+
+      - name: Build (iphoneos, unsigned)
+        run: make iphoneos
+
+      - name: Package & verify
+        run: |
+          set -euo pipefail
+          test -f packages/Feather.ipa || { echo "::error::no IPA produced"; exit 1; }
+
+          rm -rf /tmp/verify && mkdir -p /tmp/verify
+          ditto -x -k packages/Feather.ipa /tmp/verify
+          APP="$(find /tmp/verify/Payload -maxdepth 1 -name '*.app' | head -1)"
+          test -n "$APP" || { echo "::error::no .app in IPA"; exit 1; }
+          echo "app bundle: $APP"
+
+          BIN="$APP/$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$APP/Info.plist")"
+          test -f "$BIN" || { echo "::error::executable missing"; exit 1; }
+
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist" | tee /tmp/bid
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP/Info.plist" | tee /tmp/bname
+          grep -q "com.plusstore.app" /tmp/bid || { echo "::error::wrong bundle id"; exit 1; }
+
+          if nm -gU "$BIN" 2>/dev/null | grep -qi "zsign"; then
+            echo "zsign symbols present"
+          else
+            echo "::warning::zsign symbols not detected by nm (may still be linked)"
+          fi
+
+          cp packages/Feather.ipa "IDK-PLUS-unsigned.ipa"
+          shasum -a 256 "IDK-PLUS-unsigned.ipa" | tee SHA256.txt
+          du -h "IDK-PLUS-unsigned.ipa"
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: idk-plus-ipa
+          path: |
+            IDK-PLUS-unsigned.ipa
+            SHA256.txt
+          retention-days: 30
+          if-no-files-found: error
