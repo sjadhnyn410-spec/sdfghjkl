@@ -24,7 +24,7 @@ permissions:
 jobs:
   build:
     name: Compile & package
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 75
 
     steps:
@@ -35,7 +35,7 @@ jobs:
           set -euo pipefail
           echo "runners: $(ls -d /Applications/Xcode*.app 2>/dev/null | tr '\n' ' ')"
           # project uses objectVersion 77 => needs Xcode 16+; prefer newest 16.x
-          XC=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_1[6-9]*.app 2>/dev/null | sort -V | tail -1)
           [ -n "$XC" ] || XC=/Applications/Xcode.app
           echo "using $XC"
           sudo xcode-select -s "$XC"
