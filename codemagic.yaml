@@ -1,0 +1,26 @@
+workflows:
+  unsigned-ipa:
+    name: Build unsigned IPA (idk plus)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install dependencies
+        script: |
+          set -e
+          brew list jq >/dev/null 2>&1 || brew install jq
+      - name: Build iphoneos (unsigned)
+        script: |
+          set -e
+          xcodebuild -version
+          make iphoneos
+      - name: Package artifact
+        script: |
+          set -e
+          cp packages/Feather.ipa IDK-PLUS-unsigned.ipa
+          shasum -a 256 IDK-PLUS-unsigned.ipa || true
+          ls -lh IDK-PLUS-unsigned.ipa
+    artifacts:
+      - IDK-PLUS-unsigned.ipa
+      - packages/*.ipa
